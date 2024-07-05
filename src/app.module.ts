@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
+import { MailModule } from './mail/mail.module';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthModule } from './api/auth/auth.module';
 
@@ -13,6 +14,7 @@ import { AuthModule } from './api/auth/auth.module';
     }),
     PrismaModule,
     JwtModule,
+    MailModule,
     AuthModule,
   ],
   controllers: [AppController],
