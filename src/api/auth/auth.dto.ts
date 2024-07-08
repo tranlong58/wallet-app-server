@@ -16,6 +16,7 @@ export class LoginResponseDto {
     token: string;
     id: number;
     email: string;
+    name: string;
 }
   
 export class RegisterRequestDto {
