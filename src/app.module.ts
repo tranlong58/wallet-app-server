@@ -6,6 +6,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { MailModule } from './mail/mail.module';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthModule } from './api/auth/auth.module';
+import { CategoryModule } from './api/category/category.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AuthModule } from './api/auth/auth.module';
     JwtModule,
     MailModule,
     AuthModule,
+    CategoryModule,
   ],
   controllers: [AppController],
   providers: [AppService],

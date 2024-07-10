@@ -70,7 +70,7 @@ export class AuthService {
       select: {
         id: true,
       }
-    })
+    });
 
     const code = Math.random().toString(36).substring(2, 8);
 
@@ -80,7 +80,7 @@ export class AuthService {
         expiredAt: dayjs().add(parseInt(process.env.CODE_EXPIRE, 10), 'minute').toDate(),
         userId: newUser.id,
       }
-    })
+    });
 
     await this.mailService.sendMail(
       `${data.email}`,
@@ -124,7 +124,7 @@ export class AuthService {
 
     await this.prismaService.code.delete({
       where: { userId: user.id },
-    })
+    });
   }
 
   async resend(data: ResendRequestDto): Promise<void> {
@@ -148,7 +148,7 @@ export class AuthService {
         code,
         expiredAt: dayjs().add(parseInt(process.env.CODE_EXPIRE, 10), 'minute').toDate(),
       }
-    })
+    });
 
     await this.mailService.sendMail(
       `${data.email}`,
@@ -174,7 +174,7 @@ export class AuthService {
       data: {
         password: hashedPassword,
       }
-    })
+    });
   }
 
   async resetPassword(data: ResendRequestDto): Promise<void> {
@@ -196,7 +196,7 @@ export class AuthService {
       data: {
         password: hashedPassword,
       }
-    })
+    });
 
     await this.mailService.sendMail(
       `${data.email}`,
