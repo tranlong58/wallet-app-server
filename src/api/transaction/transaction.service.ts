@@ -1,0 +1,171 @@
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { PrismaService } from "../../prisma/prisma.service";
+import {
+  GetTransactionResponseDto,
+  CreateTransactionRequestDto,
+  GetBalanceResponseDto,
+} from "./transaction.dto";
+
+@Injectable()
+export class TransactionService {
+  constructor(private prismaService: PrismaService) {}
+
+  async get(userId: number): Promise<GetTransactionResponseDto[]> {
+    const transaction = await this.prismaService.transaction.findMany({
+      where: { userId: userId },
+      select: {
+        id: true,
+        date: true,
+        description: true,
+        amount: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            kind: true,
+          },
+        },
+      },
+      orderBy: {
+        date: "desc",
+      },
+    });
+
+    return transaction;
+  }
+
+  async create(
+    userId: number,
+    data: CreateTransactionRequestDto
+  ): Promise<void> {
+    //update balance
+    const category = await this.prismaService.category.findFirst({
+      where: {
+        id: data.categoryId,
+        OR: [{ userId: null }, { userId: userId }],
+      },
+    });
+
+    if (!category) {
+      throw new BadRequestException("Wrong category");
+    }
+
+    const currentBalance = await this.prismaService.balance.findUnique({
+      where: { userId: userId },
+      select: { amount: true },
+    });
+
+    const newBalance = currentBalance.amount + category.kind * data.amount;
+
+    await this.prismaService.balance.update({
+      where: { userId: userId },
+      data: {
+        amount: newBalance,
+      },
+    });
+
+    await this.prismaService.transaction.create({
+      data: {
+        date: data.date,
+        description: data.description,
+        amount: data.amount,
+        categoryId: data.categoryId,
+        userId: userId,
+      },
+    });
+  }
+
+  async update(
+    userId: number,
+    transactionId: number,
+    data: CreateTransactionRequestDto
+  ): Promise<void> {
+    //update balance
+    const transaction = await this.prismaService.transaction.findUnique({
+      where: { id: transactionId, userId: userId },
+      select: { amount: true, category: true },
+    });
+
+    if (!transaction) {
+      throw new BadRequestException("Wrong transaction");
+    }
+
+    const newCategory = await this.prismaService.category.findFirst({
+      where: {
+        id: data.categoryId,
+        OR: [{ userId: null }, { userId: userId }],
+      },
+    });
+
+    if (!newCategory) {
+      throw new BadRequestException("Wrong category");
+    }
+
+    const currentBalance = await this.prismaService.balance.findUnique({
+      where: { userId: userId },
+      select: { amount: true },
+    });
+
+    const newBalance =
+      currentBalance.amount -
+      transaction.amount * transaction.category.kind +
+      data.amount * newCategory.kind;
+
+    await this.prismaService.balance.update({
+      where: { userId: userId },
+      data: {
+        amount: newBalance,
+      },
+    });
+
+    await this.prismaService.transaction.update({
+      where: { id: transactionId },
+      data: {
+        date: data.date,
+        description: data.description,
+        amount: data.amount,
+        categoryId: data.categoryId,
+      },
+    });
+  }
+
+  async delete(userId: number, transactionId: number): Promise<void> {
+    //update balance
+    const transaction = await this.prismaService.transaction.findUnique({
+      where: { id: transactionId, userId: userId },
+      select: { amount: true, category: true },
+    });
+
+    if (!transaction) {
+      throw new BadRequestException("Wrong transaction");
+    }
+
+    const currentBalance = await this.prismaService.balance.findUnique({
+      where: { userId: userId },
+      select: { amount: true },
+    });
+
+    const newBalance =
+      currentBalance.amount - transaction.amount * transaction.category.kind;
+
+    await this.prismaService.balance.update({
+      where: { userId: userId },
+      data: {
+        amount: newBalance,
+      },
+    });
+
+    await this.prismaService.transaction.delete({
+      where: { id: transactionId },
+    });
+  }
+
+  async getBalance(userId: number): Promise<GetBalanceResponseDto> {
+    const balance = await this.prismaService.balance.findUnique({
+      where: { userId: userId },
+      select: { amount: true },
+    });
+
+    return balance;
+  }
+}

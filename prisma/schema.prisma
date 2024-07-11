@@ -12,15 +12,17 @@ datasource db {
 }
 
 model user {
-  id         Int      @id @default(autoincrement())
-  email      String   @unique
-  password   String
-  name       String
-  isVerified Boolean
-  code       code?
-  category   category[]
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @default(now()) @updatedAt
+  id          Int           @id @default(autoincrement())
+  email       String        @unique
+  password    String
+  name        String
+  isVerified  Boolean
+  code        code?
+  balance     balance?
+  category    category[]
+  transaction transaction[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @default(now()) @updatedAt
 }
 
 model code {
@@ -34,13 +36,36 @@ model code {
 }
 
 model category {
-  id        Int      @id @default(autoincrement())
-  name      String
-  kind      Int
-  userId    Int?      
-  user      user?     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  id          Int           @id @default(autoincrement())
+  name        String
+  kind        Int
+  userId      Int?
+  user        user?         @relation(fields: [userId], references: [id])
+  transaction transaction[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @default(now()) @updatedAt
 
   @@unique([name, kind, userId])
+}
+
+model balance {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  amount    Int
+  user      user     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model transaction {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  description String
+  categoryId  Int
+  amount      Int
+  userId      Int
+  user        user     @relation(fields: [userId], references: [id])
+  category    category @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 }

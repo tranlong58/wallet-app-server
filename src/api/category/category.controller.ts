@@ -1,4 +1,14 @@
-import { Controller, UseGuards, Body, Req, Param, Post, Get, Patch, Delete } from '@nestjs/common';
+import {
+  Controller,
+  UseGuards,
+  Body,
+  Req,
+  Param,
+  Post,
+  Get,
+  Patch,
+  Delete,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '../../auth/auth.guard';
 import { CategoryService } from './category.service';
@@ -15,19 +25,26 @@ export class CategoryController {
   @ApiOperation({ summary: 'Get category' })
   async get(@Req() request: Request) {
     const data = await this.categoryService.get(request['user'].id);
-    return {  data, message: 'Success' };
+    return { data, message: 'Success' };
   }
 
   @Post('')
   @ApiOperation({ summary: 'Create category' })
-  async create(@Req() request: Request, @Body() body: CreateCategoryRequestDto) {
+  async create(
+    @Req() request: Request,
+    @Body() body: CreateCategoryRequestDto,
+  ) {
     await this.categoryService.create(request['user'].id, body);
     return { message: 'Success' };
   }
 
   @Patch('/:id')
   @ApiOperation({ summary: 'Update category' })
-  async update(@Req() request: Request, @Param('id') categoryId: string, @Body() body: CreateCategoryRequestDto) {
+  async update(
+    @Req() request: Request,
+    @Param('id') categoryId: string,
+    @Body() body: CreateCategoryRequestDto,
+  ) {
     await this.categoryService.update(request['user'].id, +categoryId, body);
     return { message: 'Success' };
   }

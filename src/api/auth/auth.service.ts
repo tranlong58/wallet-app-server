@@ -4,7 +4,14 @@ import { MailService } from '../../mail/mail.service';
 import { JwtService } from '@nestjs/jwt';
 import * as process from 'process';
 import * as bcrypt from 'bcrypt';
-import { ChangePasswordRequestDto, LoginRequestDto, LoginResponseDto, RegisterRequestDto, ResendRequestDto, VerifyRequestDto } from './auth.dto';
+import {
+  ChangePasswordRequestDto,
+  LoginRequestDto,
+  LoginResponseDto,
+  RegisterRequestDto,
+  ResendRequestDto,
+  VerifyRequestDto,
+} from './auth.dto';
 import * as dayjs from 'dayjs';
 
 @Injectable()
@@ -36,8 +43,8 @@ export class AuthService {
       throw new BadRequestException('Incorrect email or password');
     }
 
-    if(!user.isVerified) {
-      throw new BadRequestException('Email has not been verified')
+    if (!user.isVerified) {
+      throw new BadRequestException('Email has not been verified');
     }
 
     return {
@@ -69,7 +76,7 @@ export class AuthService {
       },
       select: {
         id: true,
-      }
+      },
     });
 
     const code = Math.random().toString(36).substring(2, 8);
@@ -77,15 +84,17 @@ export class AuthService {
     await this.prismaService.code.create({
       data: {
         code,
-        expiredAt: dayjs().add(parseInt(process.env.CODE_EXPIRE, 10), 'minute').toDate(),
+        expiredAt: dayjs()
+          .add(parseInt(process.env.CODE_EXPIRE, 10), 'minute')
+          .toDate(),
         userId: newUser.id,
-      }
+      },
     });
 
     await this.mailService.sendMail(
       `${data.email}`,
-      'Verify email', 
-      `Your verify code is ${code}.\nThe code will expire after ${process.env.CODE_EXPIRE} minutes.`
+      'Verify email',
+      `Your verify code is ${code}.\nThe code will expire after ${process.env.CODE_EXPIRE} minutes.`,
     );
   }
 
@@ -96,22 +105,22 @@ export class AuthService {
         id: true,
         isVerified: true,
         code: true,
-      }
+      },
     });
 
-    if(!user) {
+    if (!user) {
       throw new BadRequestException('Incorrect email');
     }
 
-    if(user.isVerified) {
+    if (user.isVerified) {
       throw new BadRequestException('Email has been verified');
     }
 
-    if(user.code.code !== data.code) {
+    if (user.code.code !== data.code) {
       throw new BadRequestException('Incorrect verify code');
     }
 
-    if(dayjs().isAfter(user.code.expiredAt)) {
+    if (dayjs().isAfter(user.code.expiredAt)) {
       throw new BadRequestException('Verify code expired');
     }
 
@@ -119,11 +128,18 @@ export class AuthService {
       where: { email: data.email },
       data: {
         isVerified: true,
-      }
+      },
     });
 
     await this.prismaService.code.delete({
       where: { userId: user.id },
+    });
+
+    await this.prismaService.balance.create({
+      data: {
+        userId: user.id,
+        amount: 0,
+      },
     });
   }
 
@@ -132,11 +148,11 @@ export class AuthService {
       where: { email: data.email },
     });
 
-    if(!user) {
+    if (!user) {
       throw new BadRequestException('Incorrect email');
     }
 
-    if(user.isVerified) {
+    if (user.isVerified) {
       throw new BadRequestException('Email has been verified');
     }
 
@@ -146,14 +162,16 @@ export class AuthService {
       where: { userId: user.id },
       data: {
         code,
-        expiredAt: dayjs().add(parseInt(process.env.CODE_EXPIRE, 10), 'minute').toDate(),
-      }
+        expiredAt: dayjs()
+          .add(parseInt(process.env.CODE_EXPIRE, 10), 'minute')
+          .toDate(),
+      },
     });
 
     await this.mailService.sendMail(
       `${data.email}`,
-      'Verify email', 
-      `Your verify code is ${code}.\nThe code will expire after ${process.env.CODE_EXPIRE} minutes.`
+      'Verify email',
+      `Your verify code is ${code}.\nThe code will expire after ${process.env.CODE_EXPIRE} minutes.`,
     );
   }
 
@@ -173,7 +191,7 @@ export class AuthService {
       where: { email: data.email },
       data: {
         password: hashedPassword,
-      }
+      },
     });
   }
 
@@ -195,13 +213,13 @@ export class AuthService {
       where: { email: data.email },
       data: {
         password: hashedPassword,
-      }
+      },
     });
 
     await this.mailService.sendMail(
       `${data.email}`,
-      'Reset password', 
-      `Your new password is ${newPassword}.`
+      'Reset password',
+      `Your new password is ${newPassword}.`,
     );
   }
 }
