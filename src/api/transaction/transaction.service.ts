@@ -1,18 +1,39 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 import {
   GetTransactionResponseDto,
   CreateTransactionRequestDto,
   GetBalanceResponseDto,
-} from "./transaction.dto";
+  GetFirstDateResponseDto,
+} from './transaction.dto';
 
 @Injectable()
 export class TransactionService {
   constructor(private prismaService: PrismaService) {}
 
-  async get(userId: number): Promise<GetTransactionResponseDto[]> {
+  async get(
+    userId: number,
+    month: number,
+    year: number,
+  ): Promise<GetTransactionResponseDto[]> {
+    const startDate = new Date(
+      `${year}-${month.toString().padStart(2, '0')}-01T00:00:00Z`,
+    );
+    startDate.setHours(startDate.getHours() - 7);
+
+    const endDate =
+      month < 12
+        ? new Date(
+            `${year}-${(month + 1).toString().padStart(2, '0')}-01T00:00:00Z`,
+          )
+        : new Date(`${year + 1}-01-01T00:00:00Z`);
+    endDate.setHours(endDate.getHours() - 7);
+
     const transaction = await this.prismaService.transaction.findMany({
-      where: { userId: userId },
+      where: {
+        userId: userId,
+        AND: [{ date: { gte: startDate } }, { date: { lt: endDate } }],
+      },
       select: {
         id: true,
         date: true,
@@ -23,12 +44,11 @@ export class TransactionService {
             id: true,
             name: true,
             kind: true,
+            userId: true,
           },
         },
       },
-      orderBy: {
-        date: "desc",
-      },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
     });
 
     return transaction;
@@ -36,7 +56,7 @@ export class TransactionService {
 
   async create(
     userId: number,
-    data: CreateTransactionRequestDto
+    data: CreateTransactionRequestDto,
   ): Promise<void> {
     //update balance
     const category = await this.prismaService.category.findFirst({
@@ -47,7 +67,7 @@ export class TransactionService {
     });
 
     if (!category) {
-      throw new BadRequestException("Wrong category");
+      throw new BadRequestException('Wrong category');
     }
 
     const currentBalance = await this.prismaService.balance.findUnique({
@@ -78,7 +98,7 @@ export class TransactionService {
   async update(
     userId: number,
     transactionId: number,
-    data: CreateTransactionRequestDto
+    data: CreateTransactionRequestDto,
   ): Promise<void> {
     //update balance
     const transaction = await this.prismaService.transaction.findUnique({
@@ -87,7 +107,7 @@ export class TransactionService {
     });
 
     if (!transaction) {
-      throw new BadRequestException("Wrong transaction");
+      throw new BadRequestException('Wrong transaction');
     }
 
     const newCategory = await this.prismaService.category.findFirst({
@@ -98,7 +118,7 @@ export class TransactionService {
     });
 
     if (!newCategory) {
-      throw new BadRequestException("Wrong category");
+      throw new BadRequestException('Wrong category');
     }
 
     const currentBalance = await this.prismaService.balance.findUnique({
@@ -137,7 +157,7 @@ export class TransactionService {
     });
 
     if (!transaction) {
-      throw new BadRequestException("Wrong transaction");
+      throw new BadRequestException('Wrong transaction');
     }
 
     const currentBalance = await this.prismaService.balance.findUnique({
@@ -167,5 +187,20 @@ export class TransactionService {
     });
 
     return balance;
+  }
+
+  async getFirstDate(userId: number): Promise<GetFirstDateResponseDto> {
+    const transaction = await this.prismaService.transaction.findFirst({
+      where: { userId },
+      orderBy: { date: 'asc' },
+      select: { date: true },
+    });
+
+    const firstDate = transaction?.date ?? new Date();
+
+    return {
+      month: firstDate.getMonth() + 1,
+      year: firstDate.getFullYear(),
+    };
   }
 }

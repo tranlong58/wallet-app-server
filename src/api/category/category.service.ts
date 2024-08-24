@@ -1,9 +1,9 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 import {
   GetCategoryResponseDto,
   CreateCategoryRequestDto,
-} from "./category.dto";
+} from './category.dto';
 
 @Injectable()
 export class CategoryService {
@@ -14,8 +14,8 @@ export class CategoryService {
       where: {
         OR: [{ userId: null }, { userId: userId }],
       },
-      select: { id: true, name: true, kind: true },
-      orderBy: [{ kind: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, kind: true, userId: true },
+      orderBy: [{ kind: 'asc' }, { userId: 'desc' }, { name: 'asc' }],
     });
 
     return category;
@@ -31,11 +31,11 @@ export class CategoryService {
     });
 
     if (category) {
-      throw new BadRequestException("Category already exists");
+      throw new BadRequestException('Category already exists');
     }
 
     if ([-1, 1].includes(data.kind) === false) {
-      throw new BadRequestException("Wrong kind");
+      throw new BadRequestException('Wrong kind');
     }
 
     await this.prismaService.category.create({
@@ -50,18 +50,18 @@ export class CategoryService {
   async update(
     userId: number,
     categoryId: number,
-    data: CreateCategoryRequestDto
+    data: CreateCategoryRequestDto,
   ): Promise<void> {
     const category = await this.prismaService.category.findUnique({
       where: { id: categoryId, userId: userId },
     });
 
     if (!category) {
-      throw new BadRequestException("Wrong category");
+      throw new BadRequestException('Wrong category');
     }
 
     if ([-1, 1].includes(data.kind) === false) {
-      throw new BadRequestException("Wrong kind");
+      throw new BadRequestException('Wrong kind');
     }
 
     const isExist = await this.prismaService.category.findFirst({
@@ -73,7 +73,7 @@ export class CategoryService {
     });
 
     if (isExist) {
-      throw new BadRequestException("Category already exists");
+      throw new BadRequestException('Category already exists');
     }
 
     //update balance
@@ -93,7 +93,8 @@ export class CategoryService {
         totalAmount += item.amount;
       });
 
-      const newBalance = currentBalance.amount - 2 * totalAmount;
+      const newBalance =
+        currentBalance.amount - 2 * totalAmount * category.kind;
 
       await this.prismaService.balance.update({
         where: { userId: userId },
@@ -118,7 +119,7 @@ export class CategoryService {
     });
 
     if (!category) {
-      throw new BadRequestException("Wrong category");
+      throw new BadRequestException('Wrong category');
     }
 
     //update balance

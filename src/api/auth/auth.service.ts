@@ -181,7 +181,7 @@ export class AuthService {
     });
 
     if (!user || !(await bcrypt.compare(data.oldPassword, user.password))) {
-      throw new BadRequestException('Incorrect email or password');
+      throw new BadRequestException('Incorrect password');
     }
 
     const salt = await bcrypt.genSalt();

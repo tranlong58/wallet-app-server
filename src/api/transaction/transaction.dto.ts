@@ -1,5 +1,5 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty } from "class-validator";
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty } from 'class-validator';
 
 export class GetTransactionResponseDto {
   id: number;
@@ -15,11 +15,11 @@ export class GetTransactionResponseDto {
 
 export class CreateTransactionRequestDto {
   @IsNotEmpty()
-  @ApiProperty({ example: "2024-07-11T10:56:34.547Z" })
+  @ApiProperty({ example: '2024-07-11T10:56:34.547Z' })
   date: Date;
 
   @IsNotEmpty()
-  @ApiProperty({ example: "Chicken Loteria" })
+  @ApiProperty({ example: 'Chicken Loteria' })
   description: string;
 
   @IsNotEmpty()
@@ -33,4 +33,9 @@ export class CreateTransactionRequestDto {
 
 export class GetBalanceResponseDto {
   amount: number;
+}
+
+export class GetFirstDateResponseDto {
+  month: number;
+  year: number;
 }

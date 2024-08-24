@@ -5,6 +5,7 @@ export class GetCategoryResponseDto {
   id: number;
   name: string;
   kind: number;
+  userId?: number | null;
 }
 
 export class CreateCategoryRequestDto {
