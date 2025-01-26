@@ -83,4 +83,18 @@ export class TransactionController {
     const data = await this.transactionService.getFirstDate(request['user'].id);
     return { data, message: 'Success' };
   }
+
+  @Get('/loan')
+  @ApiOperation({ summary: 'Get loan'})
+  async getLoan(@Req() request: Request) {
+    const data = await this.transactionService.getLoan(request['user'].id);
+    return { data, message: 'Success'}
+  }
+
+  @Get('/debt')
+  @ApiOperation({ summary: 'Get debt'})
+  async getDebt(@Req() request: Request) {
+    const data = await this.transactionService.getDebt(request['user'].id);
+    return { data, message: 'Success'}
+  }
 }

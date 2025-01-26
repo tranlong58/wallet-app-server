@@ -203,4 +203,60 @@ export class TransactionService {
       year: firstDate.getFullYear(),
     };
   }
+
+  async getLoan(userId: number): Promise<GetTransactionResponseDto[]> {
+    const transaction = await this.prismaService.transaction.findMany({
+      where: {
+        userId: userId,
+        category: {
+          name: "Loan"
+        }
+      },
+      select: {
+        id: true,
+        date: true,
+        description: true,
+        amount: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            kind: true,
+            userId: true,
+          },
+        },
+      },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    return transaction;
+  }
+
+  async getDebt(userId: number): Promise<GetTransactionResponseDto[]> {
+    const transaction = await this.prismaService.transaction.findMany({
+      where: {
+        userId: userId,
+        category: {
+          name: "Debt"
+        }
+      },
+      select: {
+        id: true,
+        date: true,
+        description: true,
+        amount: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            kind: true,
+            userId: true,
+          },
+        },
+      },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    return transaction;
+  }
 }
