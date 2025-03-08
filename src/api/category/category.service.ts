@@ -156,4 +156,28 @@ export class CategoryService {
       where: { id: categoryId },
     });
   }
+
+  async getKindLiability(): Promise<GetCategoryResponseDto[]> {
+    const category = await this.prismaService.category.findMany({
+      where: {
+        OR: [{ name: "Loan" }, { name: "Debt" }],
+      },
+      select: { id: true, name: true, kind: true, userId: true },
+      orderBy: [{ name: 'desc' }],
+    });
+
+    return category;
+  }
+
+  async getKindProperty(): Promise<GetCategoryResponseDto[]> {
+    const category = await this.prismaService.category.findMany({
+      where: {
+        OR: [{ name: "Bank" }, { name: "Investment" }, { name: "Storage" }],
+      },
+      select: { id: true, name: true, kind: true, userId: true },
+      orderBy: [{ name: 'asc' }],
+    });
+
+    return category;
+  }
 }

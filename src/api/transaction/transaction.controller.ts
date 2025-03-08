@@ -97,4 +97,11 @@ export class TransactionController {
     const data = await this.transactionService.getDebt(request['user'].id);
     return { data, message: 'Success'}
   }
+
+  @Get('/property')
+  @ApiOperation({ summary: 'Get property'})
+  async getProperty(@Req() request: Request) {
+    const data = await this.transactionService.getProperty(request['user'].id);
+    return { data, message: 'Success'}
+  }
 }

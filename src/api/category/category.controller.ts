@@ -55,4 +55,18 @@ export class CategoryController {
     await this.categoryService.delete(request['user'].id, +categoryId);
     return { message: 'Success' };
   }
+
+  @Get('/liability')
+  @ApiOperation({ summary: 'Get kind liability' })
+  async getKindLiability() {
+    const data = await this.categoryService.getKindLiability();
+    return { data, message: 'Success' };
+  }
+
+  @Get('/property')
+  @ApiOperation({ summary: 'Get kind property' })
+  async getKindProperty() {
+    const data = await this.categoryService.getKindProperty();
+    return { data, message: 'Success' };
+  }
 }

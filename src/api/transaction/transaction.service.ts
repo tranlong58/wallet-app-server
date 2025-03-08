@@ -259,4 +259,37 @@ export class TransactionService {
 
     return transaction;
   }
+
+  async getProperty(userId: number): Promise<GetTransactionResponseDto[]> {
+    const transaction = await this.prismaService.transaction.findMany({
+      where: {
+        userId: userId,
+        category: {
+          OR: [{ name: "Bank" }, { name: "Investment" }, { name: "Storage" }],
+        }
+      },
+      select: {
+        id: true,
+        date: true,
+        description: true,
+        amount: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            kind: true,
+            userId: true,
+          },
+        },
+      },
+      orderBy: [
+        { category: { name: 'asc' } },
+        { date: 'desc' },
+        { createdAt: 'desc' }
+      ],
+    });
+
+    return transaction;
+  }
+
 }
