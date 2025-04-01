@@ -41,6 +41,7 @@ model category {
   kind        Int
   userId      Int?
   user        user?         @relation(fields: [userId], references: [id])
+  iconUrl     String        @default("default.ico")
   transaction transaction[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @default(now()) @updatedAt

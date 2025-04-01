@@ -14,7 +14,7 @@ export class CategoryService {
       where: {
         OR: [{ userId: null }, { userId: userId }],
       },
-      select: { id: true, name: true, kind: true, userId: true },
+      select: { id: true, name: true, kind: true, userId: true, iconUrl: true },
       orderBy: [{ kind: 'asc' }, { userId: 'desc' }, { name: 'asc' }],
     });
 
@@ -162,7 +162,7 @@ export class CategoryService {
       where: {
         OR: [{ name: "Loan" }, { name: "Debt" }],
       },
-      select: { id: true, name: true, kind: true, userId: true },
+      select: { id: true, name: true, kind: true, userId: true, iconUrl: true },
       orderBy: [{ name: 'desc' }],
     });
 
@@ -174,7 +174,7 @@ export class CategoryService {
       where: {
         OR: [{ name: "Bank" }, { name: "Investment" }, { name: "Storage" }],
       },
-      select: { id: true, name: true, kind: true, userId: true },
+      select: { id: true, name: true, kind: true, userId: true, iconUrl: true },
       orderBy: [{ name: 'asc' }],
     });
 

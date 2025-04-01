@@ -6,6 +6,7 @@ export class GetCategoryResponseDto {
   name: string;
   kind: number;
   userId?: number | null;
+  iconUrl: string;
 }
 
 export class CreateCategoryRequestDto {

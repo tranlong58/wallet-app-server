@@ -10,6 +10,7 @@ export class GetTransactionResponseDto {
     id: number;
     name: string;
     kind: number;
+    iconUrl: string;
   };
 }
 
