@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsArray, IsNotEmpty } from 'class-validator';
 
 export class GetTransactionResponseDto {
   id: number;
@@ -12,6 +12,10 @@ export class GetTransactionResponseDto {
     kind: number;
     iconUrl: string;
   };
+  member: {
+    id: number;
+    name: string;
+  }[]
 }
 
 export class CreateTransactionRequestDto {
@@ -30,6 +34,11 @@ export class CreateTransactionRequestDto {
   @IsNotEmpty()
   @ApiProperty({ example: 35000 })
   amount: number;
+
+  @IsArray()
+  @IsNotEmpty({ each: true })
+  @ApiProperty({ example: [1, 2, 3] })
+  memberIds: number[];
 }
 
 export class GetBalanceResponseDto {

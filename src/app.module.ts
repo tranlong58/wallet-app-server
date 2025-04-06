@@ -8,6 +8,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { AuthModule } from "./api/auth/auth.module";
 import { CategoryModule } from "./api/category/category.module";
 import { TransactionModule } from "./api/transaction/transaction.module";
+import { MemberModule } from './api/member/member.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { TransactionModule } from "./api/transaction/transaction.module";
     AuthModule,
     CategoryModule,
     TransactionModule,
+    MemberModule
   ],
   controllers: [AppController],
   providers: [AppService],

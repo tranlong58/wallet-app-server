@@ -48,6 +48,15 @@ export class TransactionService {
             iconUrl: true,
           },
         },
+        member: {
+          select: {
+            id: true,
+            name: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        }
       },
       orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
     });
@@ -59,7 +68,6 @@ export class TransactionService {
     userId: number,
     data: CreateTransactionRequestDto,
   ): Promise<void> {
-    //update balance
     const category = await this.prismaService.category.findFirst({
       where: {
         id: data.categoryId,
@@ -71,6 +79,19 @@ export class TransactionService {
       throw new BadRequestException('Wrong category');
     }
 
+    const members = await this.prismaService.member.findMany({
+      where: {
+        id: {
+          in: data.memberIds,
+        },
+      },
+    });
+
+    if (members.length != data.memberIds.length) {
+      throw new BadRequestException('Wrong member');
+    }
+
+    //update balance
     const currentBalance = await this.prismaService.balance.findUnique({
       where: { userId: userId },
       select: { amount: true },
@@ -92,6 +113,9 @@ export class TransactionService {
         amount: data.amount,
         categoryId: data.categoryId,
         userId: userId,
+        member: {
+          connect: data.memberIds.map((id) => ({ id })),
+        },
       },
     });
   }
@@ -101,7 +125,6 @@ export class TransactionService {
     transactionId: number,
     data: CreateTransactionRequestDto,
   ): Promise<void> {
-    //update balance
     const transaction = await this.prismaService.transaction.findUnique({
       where: { id: transactionId, userId: userId },
       select: { amount: true, category: true },
@@ -122,6 +145,19 @@ export class TransactionService {
       throw new BadRequestException('Wrong category');
     }
 
+    const newMembers = await this.prismaService.member.findMany({
+      where: {
+        id: {
+          in: data.memberIds,
+        },
+      },
+    });
+
+    if (newMembers.length != data.memberIds.length) {
+      throw new BadRequestException('Wrong member');
+    }
+
+    //update balance
     const currentBalance = await this.prismaService.balance.findUnique({
       where: { userId: userId },
       select: { amount: true },
@@ -146,12 +182,14 @@ export class TransactionService {
         description: data.description,
         amount: data.amount,
         categoryId: data.categoryId,
+        member: {
+          set: data.memberIds.map((id) => ({ id })),
+        },
       },
     });
   }
 
   async delete(userId: number, transactionId: number): Promise<void> {
-    //update balance
     const transaction = await this.prismaService.transaction.findUnique({
       where: { id: transactionId, userId: userId },
       select: { amount: true, category: true },
@@ -161,6 +199,7 @@ export class TransactionService {
       throw new BadRequestException('Wrong transaction');
     }
 
+    //update balance
     const currentBalance = await this.prismaService.balance.findUnique({
       where: { userId: userId },
       select: { amount: true },
@@ -227,6 +266,12 @@ export class TransactionService {
             iconUrl: true,
           },
         },
+        member: {
+          select: {
+            id: true,
+            name: true,
+          }
+        }
       },
       orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
     });
@@ -256,6 +301,12 @@ export class TransactionService {
             iconUrl: true,
           },
         },
+        member: {
+          select: {
+            id: true,
+            name: true,
+          }
+        }
       },
       orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
     });
@@ -285,6 +336,12 @@ export class TransactionService {
             iconUrl: true,
           },
         },
+        member: {
+          select: {
+            id: true,
+            name: true,
+          }
+        }
       },
       orderBy: [
         { category: { name: 'asc' } },

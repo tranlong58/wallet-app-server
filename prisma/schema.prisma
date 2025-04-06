@@ -21,6 +21,7 @@ model user {
   balance     balance?
   category    category[]
   transaction transaction[]
+  member      member[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @default(now()) @updatedAt
 }
@@ -67,6 +68,19 @@ model transaction {
   userId      Int
   user        user     @relation(fields: [userId], references: [id])
   category    category @relation(fields: [categoryId], references: [id])
+  member      member[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
+}
+
+model member {
+  id          Int           @id @default(autoincrement())
+  name        String
+  userId      Int
+  user        user          @relation(fields: [userId], references: [id])
+  transaction transaction[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @default(now()) @updatedAt
+
+  @@unique([name, userId])
 }
