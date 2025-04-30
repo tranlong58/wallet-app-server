@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, Length } from 'class-validator';
 
 export class GetMemberResponseDto {
   id: number;
@@ -8,6 +8,7 @@ export class GetMemberResponseDto {
 
 export class CreateMemberRequestDto {
   @IsNotEmpty()
+  @Length(0, 50)
   @ApiProperty({ example: 'Long' })
   name: string;
 }

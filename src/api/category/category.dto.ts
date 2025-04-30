@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, Length } from 'class-validator';
 
 export class GetCategoryResponseDto {
   id: number;
@@ -11,6 +11,7 @@ export class GetCategoryResponseDto {
 
 export class CreateCategoryRequestDto {
   @IsNotEmpty()
+  @Length(0, 50)
   @ApiProperty({ example: 'Food & Drink' })
   name: string;
 

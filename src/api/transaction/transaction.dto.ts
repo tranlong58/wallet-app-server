@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsNotEmpty } from 'class-validator';
+import { IsArray, IsNotEmpty, IsOptional, Length } from 'class-validator';
 
 export class GetTransactionResponseDto {
   id: number;
@@ -23,7 +23,8 @@ export class CreateTransactionRequestDto {
   @ApiProperty({ example: '2024-07-11T10:56:34.547Z' })
   date: Date;
 
-  @IsNotEmpty()
+  @IsOptional()
+  @Length(0, 100)
   @ApiProperty({ example: 'Chicken Loteria' })
   description: string;
 
