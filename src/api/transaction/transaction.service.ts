@@ -353,4 +353,59 @@ export class TransactionService {
     return transaction;
   }
 
+  async getBySearch(
+    userId: number,
+    categoryIdList: number[],
+    month: number,
+    year: number,
+  ): Promise<GetTransactionResponseDto[]> {
+    const startDate = new Date(
+      `${year}-${month.toString().padStart(2, '0')}-01T00:00:00Z`,
+    );
+    startDate.setHours(startDate.getHours() - 7);
+
+    const endDate =
+      month < 12
+        ? new Date(
+          `${year}-${(month + 1).toString().padStart(2, '0')}-01T00:00:00Z`,
+        )
+        : new Date(`${year + 1}-01-01T00:00:00Z`);
+    endDate.setHours(endDate.getHours() - 7);
+
+    const transaction = await this.prismaService.transaction.findMany({
+      where: {
+        userId: userId,
+        categoryId: { in: categoryIdList },
+        AND: [{ date: { gte: startDate } }, { date: { lt: endDate } }],
+      },
+      select: {
+        id: true,
+        date: true,
+        description: true,
+        amount: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            kind: true,
+            userId: true,
+            iconUrl: true,
+          },
+        },
+        member: {
+          select: {
+            id: true,
+            name: true,
+          },
+          orderBy: {
+            id: 'asc',
+          },
+        }
+      },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    return transaction;
+  }
+
 }

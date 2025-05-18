@@ -104,4 +104,23 @@ export class TransactionController {
     const data = await this.transactionService.getProperty(request['user'].id);
     return { data, message: 'Success'}
   }
+
+  @Get('search')
+  @ApiOperation({ summary: 'Get transaction with search' })
+  async getBySearch(
+    @Req() request: Request,
+    @Query('categoryIds') categoryIds: string,
+    @Query('month') month: string,
+    @Query('year') year: string,
+  ) {
+    const categoryIdList: number[] = categoryIds.split(',').map((id) => +id);
+    const data = await this.transactionService.getBySearch(
+      request['user'].id,
+      categoryIdList,
+      +month,
+      +year,
+    );
+
+    return { data, message: 'Success' };
+  }
 }
