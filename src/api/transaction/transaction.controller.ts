@@ -110,15 +110,19 @@ export class TransactionController {
   async getBySearch(
     @Req() request: Request,
     @Query('categoryIds') categoryIds: string,
-    @Query('month') month: string,
-    @Query('year') year: string,
+    @Query('startMonth') startMonth: string,
+    @Query('startYear') startYear: string,
+    @Query('endMonth') endMonth: string,
+    @Query('endYear') endYear: string,
   ) {
     const categoryIdList: number[] = categoryIds.split(',').map((id) => +id);
     const data = await this.transactionService.getBySearch(
       request['user'].id,
       categoryIdList,
-      +month,
-      +year,
+      +startMonth,
+      +startYear,
+      +endMonth,
+      +endYear
     );
 
     return { data, message: 'Success' };

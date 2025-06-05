@@ -356,20 +356,25 @@ export class TransactionService {
   async getBySearch(
     userId: number,
     categoryIdList: number[],
-    month: number,
-    year: number,
+    startMonth: number,
+    startYear: number,
+    endMonth: number,
+    endYear: number,
   ): Promise<GetTransactionResponseDto[]> {
+    //validate start-end month year
+    //to do
+
     const startDate = new Date(
-      `${year}-${month.toString().padStart(2, '0')}-01T00:00:00Z`,
+      `${startYear}-${startMonth.toString().padStart(2, '0')}-01T00:00:00Z`,
     );
     startDate.setHours(startDate.getHours() - 7);
 
     const endDate =
-      month < 12
+      endMonth < 12
         ? new Date(
-          `${year}-${(month + 1).toString().padStart(2, '0')}-01T00:00:00Z`,
+          `${endYear}-${(endMonth + 1).toString().padStart(2, '0')}-01T00:00:00Z`,
         )
-        : new Date(`${year + 1}-01-01T00:00:00Z`);
+        : new Date(`${endYear + 1}-01-01T00:00:00Z`);
     endDate.setHours(endDate.getHours() - 7);
 
     const transaction = await this.prismaService.transaction.findMany({
