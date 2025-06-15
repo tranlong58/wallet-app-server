@@ -361,9 +361,6 @@ export class TransactionService {
     endMonth: number,
     endYear: number,
   ): Promise<GetTransactionResponseDto[]> {
-    //validate start-end month year
-    //to do
-
     const startDate = new Date(
       `${startYear}-${startMonth.toString().padStart(2, '0')}-01T00:00:00Z`,
     );
@@ -376,6 +373,11 @@ export class TransactionService {
         )
         : new Date(`${endYear + 1}-01-01T00:00:00Z`);
     endDate.setHours(endDate.getHours() - 7);
+
+    //validate start time before end time
+    if (startDate.getTime() >= endDate.getTime()) {
+      throw new BadRequestException("Start time must be before End time");
+    }
 
     const transaction = await this.prismaService.transaction.findMany({
       where: {
