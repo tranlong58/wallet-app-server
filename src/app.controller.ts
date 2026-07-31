@@ -5,8 +5,8 @@ import { AppService } from './app.service';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
-  test(): string {
-    return this.appService.test();
+  @Get('health')
+  testHealth(): string {
+    return this.appService.testHealth();
   }
 }
